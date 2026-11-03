@@ -38,9 +38,19 @@ else
   antidote load ${zsh_plugins_file}.txt
 fi
 
-# Auto-update Antidote plugins once a week
+# Auto-update Antidote and plugins at most once a week
 ANTIDOTE_LAST_UPDATE_FILE="${ZDOTDIR:-$HOME}/.antidote/.last_update"
-ANTIDOTE_UPDATE_INTERVAL=$((60 * 60 * 24 * 7))
-if [[ ! -f $ANTIDOTE_LAST_UPDATE_FILE ]] || (($(date +%s) - $(<$ANTIDOTE_LAST_UPDATE_FILE) > ANTIDOTE_UPDATE_INTERVAL)); then
-  (antidote update && date +%s >|$ANTIDOTE_LAST_UPDATE_FILE) &>/dev/null &
+ANTIDOTE_LOCK="${ZDOTDIR:-$HOME}/.antidote/.update-lock"
+ANTIDOTE_UPDATE_INTERVAL=$((7 * 24 * 60 * 60))
+
+if [[ ! -f $ANTIDOTE_LAST_UPDATE_FILE ]] \
+  || ((EPOCHSECONDS - $(<"$ANTIDOTE_LAST_UPDATE_FILE") > ANTIDOTE_UPDATE_INTERVAL)); then
+  (
+    if mkdir "$ANTIDOTE_LOCK" 2>/dev/null; then
+      if GIT_TERMINAL_PROMPT=0 antidote update </dev/null >/dev/null 2>&1; then
+        print -r -- "$EPOCHSECONDS" >|"$ANTIDOTE_LAST_UPDATE_FILE"
+      fi
+      rmdir "$ANTIDOTE_LOCK"
+    fi
+  ) &|
 fi
