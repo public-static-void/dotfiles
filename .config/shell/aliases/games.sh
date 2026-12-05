@@ -105,6 +105,11 @@ pst() {
   local game_executable="$HOME/Games/Planescape Torment - Enhanced Edition/Launch Planescape - Torment Enhanced Edition.lnk"
   launch_wine "$game_executable" "$prefix"
 }
+pokeone() {
+  local prefix="$WINE64_PREFIX"
+  local game_executable="$HOME/Games/PokeOne/Launcher.exe"
+  launch_wine "$game_executable" "$prefix"
+}
 ptcgl() {
   local prefix="$WINE64_PREFIX"
   local game_executable="$HOME/Games/PokemonTCG/Pokémon Trading Card Game Live/Pokemon TCG Live.exe"
